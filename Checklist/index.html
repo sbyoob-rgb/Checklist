@@ -1,0 +1,1713 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>관리소장 통합 업무 체크리스트 (월/분기/연간/주기별)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2B6CB0;
+            --primary-hover: #2C5282;
+            --danger: #E53E3E;
+            --success: #38A169;
+            --warning: #DD6B20;
+            --bg-light: #F7FAFC;
+            --border: #E2E8F0;
+            --text-dark: #2D3748;
+            --text-light: #718096;
+            --white: #FFFFFF;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Pretendard', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            padding: 20px 10px;
+            overscroll-behavior-y: none;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: var(--white);
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+
+        .header {
+            background: var(--primary);
+            color: var(--white);
+            padding: 24px 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 1.6rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: rgba(255, 255, 255, 0.85);
+            font-size: 0.95rem;
+        }
+
+        .tabs {
+            display: flex;
+            background: #EDF2F7;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 16px 0;
+            text-align: center;
+            font-weight: 600;
+            font-size: 1.05rem;
+            color: var(--text-light);
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .tab-btn:hover {
+            color: var(--primary);
+        }
+
+        .tab-btn.active {
+            color: var(--primary);
+            background: var(--white);
+        }
+
+        .tab-btn.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: var(--primary);
+        }
+
+        .progress-wrapper {
+            padding: 15px 20px;
+            background: var(--white);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .progress-container {
+            flex: 1;
+            margin-right: 20px;
+        }
+
+        .progress-text {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text-dark);
+        }
+
+        .progress-bar {
+            height: 12px;
+            background: #E2E8F0;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--success);
+            width: 0%;
+            transition: width 0.4s ease, background 0.4s ease;
+        }
+
+        .btn-reset {
+            background: var(--white);
+            border: 1px solid var(--border);
+            color: var(--text-dark);
+            padding: 8px 14px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-reset:hover {
+            background: #EDF2F7;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 0;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(5px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .category-group {
+            border-bottom: 12px solid var(--bg-light);
+        }
+
+        .category-group:last-child {
+            border-bottom: none;
+        }
+
+        .category-title {
+            padding: 16px 20px;
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            background: #F8FAFC;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+        }
+
+        .category-title span {
+            margin-right: 10px;
+            font-size: 1.2rem;
+        }
+
+        .checklist-item {
+            display: flex;
+            padding: 20px;
+            border-bottom: 1px solid var(--border);
+            cursor: pointer;
+            transition: background 0.2s;
+            position: relative;
+        }
+
+        .checklist-item:last-child {
+            border-bottom: none;
+        }
+
+        .checklist-item:hover {
+            background: #F7FAFC;
+        }
+
+        .checklist-item.checked {
+            background: #F0FFF4;
+        }
+
+        .checkbox {
+            width: 26px;
+            height: 26px;
+            border: 2px solid #CBD5E0;
+            border-radius: 6px;
+            margin-right: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all 0.2s;
+            background: var(--white);
+        }
+
+        .checklist-item.checked .checkbox {
+            background: var(--success);
+            border-color: var(--success);
+        }
+
+        .checklist-item.checked .checkbox::after {
+            content: '✓';
+            color: white;
+            font-weight: 800;
+            font-size: 14px;
+        }
+
+        .item-content {
+            flex: 1;
+        }
+
+        .item-row-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            margin-bottom: 6px;
+            gap: 10px;
+        }
+
+        .item-title {
+            font-weight: 700;
+            font-size: 1.05rem;
+            color: var(--text-dark);
+            line-height: 1.4;
+        }
+
+        .item-desc {
+            font-size: 0.95rem;
+            color: var(--text-light);
+            line-height: 1.5;
+            margin-bottom: 12px;
+        }
+
+        /* 뱃지 스타일 */
+        .tags-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .badge-penalty {
+            background: #FFF5F5;
+            color: var(--danger);
+            border: 1px solid #FEB2B2;
+            font-size: 0.8rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 4px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .badge-law {
+            background: #EBF8FF;
+            color: var(--primary);
+            border: 1px solid #BEE3F8;
+            font-size: 0.8rem;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 4px;
+        }
+
+        .badge-default {
+            background: #EDF2F7;
+            color: var(--text-light);
+            font-size: 0.8rem;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 4px;
+            border: 1px solid #E2E8F0;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 24px;
+            color: var(--text-light);
+            font-size: 0.85rem;
+            background: var(--bg-light);
+            line-height: 1.6;
+            margin-top: 20px;
+        }
+
+        /* 주기 뱃지 */
+        .badge-cycle {
+            background: #FAF5FF;
+            color: #553C9A;
+            border: 1px solid #D6BCFA;
+            font-size: 0.8rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 4px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        @media (max-width: 600px) {
+            .tabs {
+                overflow-x: auto;
+                white-space: nowrap;
+            }
+
+            .tab-btn {
+                padding: 16px 20px;
+                flex: none;
+            }
+
+            .progress-wrapper {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .progress-container {
+                margin-right: 0;
+                margin-bottom: 15px;
+            }
+
+            .item-row-top {
+                flex-direction: column;
+            }
+        }
+
+        /* 주기별 날짜 추적 스타일 */
+        .date-tracker {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px dashed var(--border);
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .date-tracker label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        .date-tracker input[type="date"] {
+            padding: 6px 10px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            font-size: 0.85rem;
+            color: var(--text-dark);
+            outline: none;
+        }
+
+        .date-tracker input[type="date"]:focus {
+            border-color: var(--primary);
+        }
+
+        .next-date-display {
+            font-size: 0.85rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 4px;
+        }
+
+        .next-date-ok {
+            background: #F0FFF4;
+            color: var(--success);
+        }
+
+        .next-date-warn {
+            background: #FFF5F5;
+            color: var(--danger);
+            animation: pulse 2s infinite;
+        }
+
+        .next-date-over {
+            background: #000;
+            color: #fff;
+            text-decoration: underline;
+        }
+
+        /* ── 계약 관리 탭 ── */
+        .contract-toolbar {
+            display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+            padding: 16px 20px; border-bottom: 1px solid var(--border); background: #F7FAFC;
+        }
+        .contract-toolbar input[type="text"] {
+            flex: 1; min-width: 180px; padding: 8px 12px; border: 1px solid var(--border);
+            border-radius: 6px; font-size: 0.9rem; font-family: inherit;
+        }
+        .contract-toolbar input[type="text"]:focus { outline: none; border-color: var(--primary); }
+        .btn-add-contract {
+            background: var(--primary); color: #fff; border: none; border-radius: 6px;
+            padding: 9px 18px; font-size: 0.9rem; font-weight: 700; cursor: pointer;
+            font-family: inherit; white-space: nowrap;
+        }
+        .btn-add-contract:hover { background: var(--primary-hover); }
+
+        /* 만료 임박 요약 배너 */
+        #contract-alert-banner {
+            margin: 16px 20px 0; border-radius: 8px; padding: 14px 18px;
+            background: #FFF5F5; border: 1px solid #FEB2B2; display: none;
+        }
+        .contract-alert-title {
+            font-weight: 700; color: #C53030; font-size: 0.95rem; margin-bottom: 8px;
+        }
+        .contract-alert-item {
+            font-size: 0.88rem; color: #742A2A; padding: 3px 0;
+            display: flex; gap: 8px; align-items: center;
+        }
+
+        /* 계약 카드 그리드 */
+        .contract-grid {
+            padding: 20px; display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 14px;
+        }
+        .contract-card {
+            background: #fff; border: 1.5px solid var(--border); border-radius: 10px;
+            overflow: hidden; transition: box-shadow .2s;
+        }
+        .contract-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,.08); }
+        .contract-card.status-danger { border-color: #FC8181; background: #FFF5F5; }
+        .contract-card.status-warning { border-color: #F6AD55; background: #FFFAF0; }
+        .contract-card.status-ok { border-color: #9AE6B4; }
+
+        .cc-header {
+            padding: 13px 16px; display: flex; justify-content: space-between;
+            align-items: flex-start; gap: 10px;
+            border-bottom: 1px solid var(--border);
+        }
+        .cc-name { font-weight: 700; font-size: 1rem; color: var(--text-dark); }
+        .cc-company { font-size: 0.83rem; color: var(--text-light); margin-top: 2px; }
+        .cc-status-badge {
+            font-size: 0.75rem; font-weight: 700; padding: 3px 10px;
+            border-radius: 20px; white-space: nowrap; flex-shrink: 0;
+        }
+        .badge-danger  { background: #FED7D7; color: #C53030; }
+        .badge-warning { background: #FEEBC8; color: #C05621; }
+        .badge-ok      { background: #C6F6D5; color: #276749; }
+        .badge-expired { background: #E2E8F0; color: #4A5568; }
+
+        .cc-body { padding: 13px 16px; font-size: 0.88rem; }
+        .cc-row {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 4px 0; border-bottom: 1px solid #F7FAFC;
+        }
+        .cc-row:last-child { border-bottom: none; }
+        .cc-label { color: var(--text-light); }
+        .cc-value { font-weight: 600; color: var(--text-dark); }
+        .cc-dday { font-weight: 700; }
+        .cc-dday.red { color: #E53E3E; }
+        .cc-dday.orange { color: #DD6B20; }
+        .cc-dday.green { color: #38A169; }
+        .cc-dday.gray { color: #718096; }
+
+        .cc-footer {
+            padding: 10px 16px; display: flex; gap: 8px; justify-content: flex-end;
+            border-top: 1px solid var(--border); background: #F7FAFC;
+        }
+        .btn-edit-contract, .btn-del-contract {
+            font-size: 0.82rem; padding: 5px 12px; border-radius: 5px;
+            border: 1px solid var(--border); cursor: pointer; font-family: inherit;
+            font-weight: 600; transition: opacity .15s;
+        }
+        .btn-edit-contract { background: #EBF8FF; color: var(--primary); border-color: #BEE3F8; }
+        .btn-del-contract   { background: #FFF5F5; color: var(--danger); border-color: #FEB2B2; }
+        .btn-edit-contract:hover, .btn-del-contract:hover { opacity: .75; }
+
+        /* 계약 편집 모달 */
+        .contract-modal-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,.5);
+            display: none; align-items: center; justify-content: center;
+            z-index: 2000; padding: 20px;
+        }
+        .contract-modal-overlay.show { display: flex; }
+        .contract-modal-box {
+            background: #fff; border-radius: 12px; padding: 28px;
+            width: 100%; max-width: 460px;
+            box-shadow: 0 20px 60px rgba(0,0,0,.2);
+            max-height: 90vh; overflow-y: auto;
+        }
+        .contract-modal-title {
+            font-size: 1.1rem; font-weight: 700; margin-bottom: 20px;
+            color: var(--text-dark);
+        }
+        .cm-group { margin-bottom: 14px; }
+        .cm-label {
+            font-size: 0.82rem; font-weight: 600; color: var(--text-light);
+            display: block; margin-bottom: 5px; letter-spacing: .3px;
+        }
+        .cm-input {
+            width: 100%; padding: 9px 12px; border: 1px solid var(--border);
+            border-radius: 6px; font-size: 0.9rem; font-family: inherit;
+            color: var(--text-dark);
+        }
+        .cm-input:focus { outline: none; border-color: var(--primary); }
+        .cm-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .cm-btns { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
+        .cm-save { background: var(--primary); color: #fff; border: none; border-radius: 7px;
+            padding: 10px 24px; font-weight: 700; cursor: pointer; font-family: inherit; font-size: 0.95rem; }
+        .cm-save:hover { background: var(--primary-hover); }
+        .cm-cancel { background: #EDF2F7; color: var(--text-dark); border: none; border-radius: 7px;
+            padding: 10px 18px; font-weight: 600; cursor: pointer; font-family: inherit; font-size: 0.95rem; }
+
+        .contract-empty {
+            padding: 60px; text-align: center; color: var(--text-light); font-size: 0.95rem;
+        }
+
+        @media (max-width:600px) {
+            .contract-grid { grid-template-columns: 1fr; padding: 12px; }
+        }
+
+        @keyframes pulse {
+            0% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.6;
+            }
+
+            100% {
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Firebase Setup Banner -->
+    <div id="setup-banner"
+        style="display:none; background:#FFF3CD; border:1px solid #FFEAA7; border-radius:8px; padding:16px 20px; margin-bottom:16px; max-width:900px; margin-left:auto; margin-right:auto;">
+        <strong>⚙️ Firebase 초기 설정 필요</strong><br>
+        아래 스크립트 최상단의 <code>firebaseConfig</code> 객체에 본인의 Firebase 프로젝트 설정값을 붙여넣으세요.<br>
+        👉 <a href="https://console.firebase.google.com" target="_blank">console.firebase.google.com</a> → 프로젝트 생성 → 웹앱
+        추가 → 설정값 복사
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <h1>📋 관리소장 통합 업무 체크리스트</h1>
+            <p>월별/분기별/연간/주기별 핵심 업무 | ☁️ 실시간 클라우드 동기화 (모든 기기 공유)</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab(event, 'monthly')">월별 업무</button>
+            <button class="tab-btn" onclick="switchTab(event, 'quarterly')">분기/반기 업무</button>
+            <button class="tab-btn" onclick="switchTab(event, 'yearly')">연간/수시 업무</button>
+            <button class="tab-btn" onclick="switchTab(event, 'periodic')">🔁 주기별 계획 수립</button>
+            <button class="tab-btn" onclick="switchTab(event, 'contracts')">📄 계약 관리</button>
+        </div>
+
+        <div class="progress-wrapper" id="progress-wrapper">
+            <div class="progress-container">
+                <div class="progress-text">
+                    <span id="current-tab-text">현재 탭 진행률</span>
+                    <span id="progress-percent">0%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px;">
+                <span id="sync-status" style="font-size:0.8rem; font-weight:600; color:#718096;">⏳ 연결 중...</span>
+                <button class="btn-reset" onclick="resetCurrentTab()">🔄 초기화</button>
+            </div>
+        </div>
+
+        <!-- =========================
+             1. 매월(Monthly) 업무 탭
+        ========================== -->
+        <div id="monthly" class="tab-content active" data-type="monthly">
+
+            <div class="category-group">
+                <div class="category-title"><span>📊</span> 회계 및 공시 의무</div>
+
+                <div class="checklist-item" onclick="toggleCheck(this, 'm1')" data-tab="monthly" data-id="m1">
+                    <div class="checkbox" id="m1_box"></div>
+                    <div class="item-content">
+                        <div class="item-row-top">
+                            <div class="item-title">관리비 부과내역 K-apt 시스템 공개</div>
+                        </div>
+                        <div class="item-desc">매월 관리비, 사용료 등 부과내역을 다음 달 말일까지 공동주택관리정보시스템(K-apt) 및 해당 단지 인터넷 홈페이지와 동별
+                            게시판에 공개.</div>
+                        <div class="tags-container">
+                            <span class="badge-penalty">🚨 과태료 500만원 대상</span>
+                            <span class="badge-law">공동주택관리법 제23조 제4항</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="checklist-item" onclick="toggleCheck(this, 'm2')" data-tab="monthly" data-id="m2">
+                    <div class="checkbox" id="m2_box"></div>
+                    <div class="item-content">
+                        <div class="item-row-top">
+                            <div class="item-title">각종 통장 잔고 증명과 장부 잔액 일치 확인</div>
+                        </div>
+                        <div class="item-desc">매월 말일 기준으로 통장 잔고증명서와 장부 잔액이 일치하는지 점검. 횡령 방지를 위한 가장 기본적인 내부 통제.</div>
+                        <div class="tags-container">
+                            <span class="badge-penalty">🚨 부과시 횡령/배임 혐의 의심</span>
+                            <span class="badge-law">공동주택 회계처리기준 제30조</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="checklist-item" onclick="toggleCheck(this, 'm3')" data-tab="monthly" data-id="m3">
+                    <div class="checkbox" id="m3_box"></div>
+                    <div class="item-content">
+                        <div class="item-row-top">
+                            <div class="item-title">입대의 회의록 작성 및 녹음물(녹화물) 공개</div>
+                        </div>
+                        <div class="item-desc">입주자대표회의 개최 후 회의록을 작성 및 공개. (매월 입대의 정기회의 종료시)</div>
+                        <div class="tags-container">
+                            <span class="badge-penalty">🚨 과태료 200만원 이하 (미허위작성)</span>
+                            <span class="badge-law">공동주택관리법 제14조 제8항</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="category-group">
+                <div class="category-title"><span>🏢</span> 시설물 안전 관리</div>
+
+                <div class="checklist-item" onclick="toggleCheck(this, 'm4')" data-tab="monthly" data-id="m4">
+                    <div class="checkbox" id="m4_box"></div>
+                    <div class="item-content">
+                        <div class="item-row-top">
+                            <div class="item-title">승강기 자체 점검 및 점검기록 입력 (월 1회 이상)</div>
+                        </div>
+                        <div class="item-desc">유지관리업체를 통하여 자체점검을 월 1회 실시하고 5일 이내 승강기안전종합정보망에 입력.</div>
+                        <div class="tags-container">
+                            <span class="badge-penalty">🚨 과태료 500만원 이하 대상</span>
+                            <span class="badge-law">승강기 안전관리법 제31조</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="checklist-item" onclick="toggleCheck(this, 'm5')" data-tab="monthly" data-id="m5">
+                    <div class="checkbox" id="m5_box"></div>
+                    <div class="item-content">
+                        <div class="item-row-top">
+                            <div class="item-title">어린이놀이시설 안전점검 및 대장 기록 (월 1회)</div>
+                        </div>
+                        <div class="item-desc">안전점검 실시 및 결과 '안전점검대장'에 기록 및 보관 의무. 위험 발견시 즉시 1개월 이내 수리 의무.</div>
+                        <div class="tags-container">
+                            <span class="badge-penalty">🚨 점검 미실시: 과태료 500만원 이하</span>
+                            <span class="badge-law">어린이놀이시설 안전관리법 제15조</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="checklist-item" onclick="toggleCheck(this, 'm6')" data-tab="monthly" data-id="m6">
+                    <div class="checkbox" id="m6_box"></div>
+                    <div class="item-content">
+                        <div class="item-row-top">
+                            <div class="item-title">소방시설 외관 자체 점검 (월 1회 이상)</div>
+                        </div>
+                        <div class="item-desc">계단 및 복도 피난 장애물 적치 여부, 소화기 수신기 동작 상태 확인 및 방화문 개방 여부 점검. (업무 일지 기록)</div>
+                        <div class="tags-container">
+                            <span class="badge-penalty">🚨 방화문 장애물 적치시: 과태료 300만원 이하</span>
+                            <span class="badge-law">화재예방 및 소방시설법</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="checklist-item" onclick="toggleCheck(this, 'm7')" data-tab="monthly" data-id="m7">
+                    <div class="checkbox" id="m7_box"></div>
+                    <div class="item-content">
+                        <div class="item-row-top">
+                            <div class="item-title">전기설비 안전점검 (월차)</div>
+                        </div>
+                        <div class="item-desc">수전용량에 따라 안전관리대행 또는 선임자를 통해 변전실, 배전반 전기안전 자체 점검 결과보고서 작성.</div>
+                        <div class="tags-container">
+                            <span class="badge-default">일반 행정 업무 (기록물 보존)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- =========================
+             2. 분기/반기(Quarterly) 탭
+        ========================== -->
+        <div id="quarterly" class="tab-content" data-type="quarterly">
+
+            <div class="category-group">
+                <div class="category-title"><span>📅</span> 법정 반기별 결산 및 감사 준비</div>
+
+                <div class="checklist-item" onclick="toggleCheck(this, 'q1')" data-tab="quarterly" data-id="q1">
+                    <div class="checkbox" id="q1_box"></div>
+                    <div class="item-content">
+                        <div class="item-row-top">
+                            <div class="item-title">분기/반기별 감사 실시 대상 보고</div>
+                        </div>
+                        <div class="item-desc">규약에 명시된 분기별, 혹은 매 반기마다 감사(입대의)를 통한 징수·지출의 적정성 문서화 및 보고.</div>
+                        <div class="tags-container">
+                            <span class="badge-default">일반 감사 절차 준수</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="checklist-item" onclick="toggleCheck(this, 'q2')" data-tab="quarterly" data-id="q2">
+                    <div class="checkbox" id="q2_box"></div>
+                    <div class="item-content">
+                        <div class="item-row-top">
+                            <div class="item-title">저수조(물탱크) 청소 (반기별 1회 이상)</div>
+                        </div>
+                        <div class="item-desc">건축물대장에 기록된 저수조에 대한 상하반기 정기 청소 및 수질 검사(사본 지자체 제출).</div>
+                        <div class="tags-container">
+                            <span class="badge-penalty">🚨 과태료/형사처벌 대상</span>
+                            <span class="badge-law">수도법 제33조제1항</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="checklist-item" onclick="toggleCheck(this, 'q3')" data-tab="quarterly" data-id="q3">
+                    <div class="checkbox" id="q3_box"></div>
+                    <div class="item-content">
+                        <div class="item-row-top">
+                            <div class="item-title">공동주택 단지 시설물 안전점검 (반기별)</div>
+                        </div>
+                        <div class="item-desc">관리주체는 그 공동주택의 기능 유지와 안전성 확보를 위하여 반기마다 1회 이상 안전점검을 실시. 시설물정보관리종합시스템(FMS)
+                            등록 대상여부 점검.</div>
+                        <div class="tags-container">
+                            <span class="badge-penalty">🚨 위반시 과태료 500만원 이하</span>
+                            <span class="badge-law">공동주택관리법 제33조제1항</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="checklist-item" onclick="toggleCheck(this, 'q4')" data-tab="quarterly" data-id="q4">
+                    <div class="checkbox" id="q4_box"></div>
+                    <div class="item-content">
+                        <div class="item-row-top">
+                            <div class="item-title">조경/해충 방역 소독 실시 통보</div>
+                        </div>
+                        <div class="item-desc">일반 300세대 이상의 경우 봄~가을철에는 분기에 맞춰 감염병 예방에 따른 소독을 실시하고 대장 지자체 보고/비치.</div>
+                        <div class="tags-container">
+                            <span class="badge-penalty">🚨 미실시 과태료 100만원 이하</span>
+                            <span class="badge-law">감염병의 예방 및 관리에 관한 법률</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- =========================
+             3. 연간(Yearly) 및 수시(상시) 탭
+        ========================== -->
+        <div id="yearly" class="tab-content" data-type="yearly">
+
+            <div class="category-group">
+                <div class="category-title"><span>📂</span> 예산 및 사업 계획 (연말/연초)</div>
+
+                <div class="checklist-item" onclick="toggleCheck(this, 'y1')" data-tab="yearly" data-id="y1">
+                    <div class="checkbox" id="y1_box"></div>
+                    <div class="item-content">
+                        <div class="item-row-top">
+                            <div class="item-title">사업계획 및 예산안 입대의 승인 의무</div>
+                        </div>
+                        <div class="item-desc">매 회계연도 개시 1개월 전(통상 11월 말)까지 다음 회계연도의 사업계획서 및 예산안을 입대의에 제출하고 승인받기.</div>
+                        <div class="tags-container">
+                            <span class="badge-default">관리업무 기본 절차</span>
+                            <span class="badge-law">공동주택관리법 시행령 제26조</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="checklist-item" onclick="toggleCheck(this, 'y2')" data-tab="yearly" data-id="y2">
+                    <div class="checkbox" id="y2_box"></div>
+                    <div class="item-content">
+                        <div class="item-row-top">
+                            <div class="item-title">결산서 작성 및 제출 (감사보고서)</div>
+                        </div>
+                        <div class="item-desc">매 회계연도 종료 후 2개월 이내에 결산서를 작성하여 입대의에 제출. (회계감사보고서의 K-apt 공개 의무 등)</div>
+                        <div class="tags-container">
+                            <span class="badge-penalty">🚨 공개 미이행 과태료 대상</span>
+                            <span class="badge-law">공동주택관리법 제26조</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="category-group">
+                <div class="category-title"><span>⚠️</span> 수시/입찰/계약 (가장 단속이 심한 항목)</div>
+
+                <div class="checklist-item" onclick="toggleCheck(this, 'y3')" data-tab="yearly" data-id="y3">
+                    <div class="checkbox" id="y3_box"></div>
+                    <div class="item-content">
+                        <div class="item-row-top">
+                            <div class="item-title">장기수선충당금 용도 외 사용 엄금 점검 (수시)</div>
+                        </div>
+                        <div class="item-desc">가장 중요한 사항. 관리비(수선유지비)로 집행해야 할 항목(소모품 교체, 일반 유지 등)을 장충금으로 부적정하게 빼쓰면 안 됨.
+                            (또는 역방향 회계 포함)</div>
+                        <div class="tags-container">
+                            <span class="badge-penalty">🚨 최강력 제재: 과태료 1,000만원 부과</span>
+                            <span class="badge-law">공동주택관리법 제90조제3항</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="checklist-item" onclick="toggleCheck(this, 'y4')" data-tab="yearly" data-id="y4">
+                    <div class="checkbox" id="y4_box"></div>
+                    <div class="item-content">
+                        <div class="item-row-top">
+                            <div class="item-title">사업자 선정지침 준수 및 계약내용 공개 (계약시)</div>
+                        </div>
+                        <div class="item-desc">수의계약 요건, 적격심사제 등 입찰 규정 준수 여부. 또한, 용역 공사 업체 계약 체결일로부터 1개월 이내에 K-apt 시스템 및
+                            게시판에 공개.</div>
+                        <div class="tags-container">
+                            <span class="badge-penalty">🚨 위반시 과태료 500만원 이하</span>
+                            <span class="badge-law">주택관리업자 및 사업자 선정지침</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="checklist-item" onclick="toggleCheck(this, 'y5')" data-tab="yearly" data-id="y5">
+                    <div class="checkbox" id="y5_box"></div>
+                    <div class="item-content">
+                        <div class="item-row-top">
+                            <div class="item-title">장기수선계획서 3년마다 검토 및 조정</div>
+                        </div>
+                        <div class="item-desc">입주자대표회의와 관리주체는 장기수선계획을 3년마다 검토, 기록 및 보관해야 하며, 필요시 전체 입주자 과반수 서면동의로 '수시
+                            조정' 가능.</div>
+                        <div class="tags-container">
+                            <span class="badge-penalty">🚨 미검토 과태료 500만원 / 계획외 시공 1,000만원</span>
+                            <span class="badge-law">공동주택관리법 제29조</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- =========================
+             4. 주기별 계획 수립 탭
+        ========================== -->
+        <div id="periodic" class="tab-content" data-type="periodic">
+
+            <div class="category-group">
+                <div class="category-title"><span>🔧</span> 3년 주기 — 장기수선계획 정기 검토·조정</div>
+
+                <div class="checklist-item" onclick="toggleCheck(this, 'p1')" data-tab="periodic" data-id="p1">
+                    <div class="checkbox" id="p1_box"></div>
+                    <div class="item-content">
+                        <div class="item-row-top">
+                            <div class="item-title">장기수선계획 정기 검토 실시 (입주 후 최초 3년경과 시, 이후 3년마다)</div>
+                        </div>
+                        <div class="item-desc">관리주체와 입주자대표회의가 공동으로 장기수선계획서를 3년마다 검토·조정하고, 그 결과를 2년간 보관해야 함. 조정 사유·내용·날짜
+                            기록 필수.</div>
+                        <div class="tags-container">
+                            <span class="badge-cycle">🔁 3년 주기</span>
+                            <span class="badge-penalty">🚨 미검토 과태료 500만원 / 계획 외 시공 1,000만원</span>
+                            <span class="badge-law">공동주택관리법 제29조 제2항</span>
+                        </div>
+                        <div class="date-tracker" onclick="event.stopPropagation()">
+                            <label>📅 마지막 검토일:</label>
+                            <input type="date" id="date_p1" onchange="saveDateAndCalc('p1', 3)">
+                            <span id="next_p1" class="next-date-display"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="checklist-item" onclick="toggleCheck(this, 'p2')" data-tab="periodic" data-id="p2">
+                    <div class="checkbox" id="p2_box"></div>
+                    <div class="item-content">
+                        <div class="item-row-top">
+                            <div class="item-title">장기수선충당금 요율 적정성 검토 및 조정 (3년 주기)</div>
+                        </div>
+                        <div class="item-desc">장기수선계획 검토 시, 동시에 충당금 적립 요율도 현실에 맞게 재산정하여 입대의 승인 후 조정. 과소 적립시 추후 특별 징수로
+                            입주민 민원 발생 위험.</div>
+                        <div class="tags-container">
+                            <span class="badge-cycle">🔁 3년 주기 (계획 검토와 동시 진행)</span>
+                            <span class="badge-law">공동주택관리법 시행령 제31조</span>
+                        </div>
+                        <div class="date-tracker" onclick="event.stopPropagation()">
+                            <label>📅 마지막 검토일:</label>
+                            <input type="date" id="date_p2" onchange="saveDateAndCalc('p2', 3)">
+                            <span id="next_p2" class="next-date-display"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="category-group">
+                <div class="category-title"><span>🔩</span> 2년 주기 — 시설물 법정 정밀안전점검</div>
+
+                <div class="checklist-item" onclick="toggleCheck(this, 'p3')" data-tab="periodic" data-id="p3">
+                    <div class="checkbox" id="p3_box"></div>
+                    <div class="item-content">
+                        <div class="item-row-top">
+                            <div class="item-title">어린이놀이시설 안전검사 (2년마다 1회, 검사기관)</div>
+                        </div>
+                        <div class="item-desc">자체 월간 점검과 별도로, 안전검사기관으로부터 2년에 1회 정기 안전검사를 받고 합격증 및 안전검사 결과를 게시. 미통과시 운영
+                            중단 의무.</div>
+                        <div class="tags-container">
+                            <span class="badge-cycle">🔁 2년 주기</span>
+                            <span class="badge-penalty">🚨 미검사 운영시 과태료 300만원 이하</span>
+                            <span class="badge-law">어린이놀이시설 안전관리법 제12조</span>
+                        </div>
+                        <div class="date-tracker" onclick="event.stopPropagation()">
+                            <label>📅 마지막 검사일:</label>
+                            <input type="date" id="date_p3" onchange="saveDateAndCalc('p3', 2)">
+                            <span id="next_p3" class="next-date-display"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="checklist-item" onclick="toggleCheck(this, 'p4')" data-tab="periodic" data-id="p4">
+                    <div class="checkbox" id="p4_box"></div>
+                    <div class="item-content">
+                        <div class="item-row-top">
+                            <div class="item-title">소방시설 종합정밀점검 (연 1회, 건물 규모에 따라 전문업체)</div>
+                        </div>
+                        <div class="item-desc">스프링클러·제연설비 등 설치 특정소방대상물은 연 1회 이상 소방시설관리업자에게 종합정밀점검을 의뢰하고 결과보고서를 소방서에 제출.
+                        </div>
+                        <div class="tags-container">
+                            <span class="badge-cycle">🔁 연 1회 (6개월~1년 주기)</span>
+                            <span class="badge-penalty">🚨 미실시 과태료 300만원 이하</span>
+                            <span class="badge-law">화재예방, 소방시설 설치·유지 및 안전관리에 관한 법률 제25조</span>
+                        </div>
+                        <div class="date-tracker" onclick="event.stopPropagation()">
+                            <label>📅 마지막 점검일:</label>
+                            <input type="date" id="date_p4" onchange="saveDateAndCalc('p4', 1)">
+                            <span id="next_p4" class="next-date-display"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="category-group">
+                <div class="category-title"><span>📑</span> 1년 주기 — 계약·선임·보험 갱신</div>
+
+                <div class="checklist-item" onclick="toggleCheck(this, 'p5')" data-tab="periodic" data-id="p5">
+                    <div class="checkbox" id="p5_box"></div>
+                    <div class="item-content">
+                        <div class="item-row-top">
+                            <div class="item-title">주택관리업체 위·수탁 계약 갱신 또는 재입찰 (매년 확인)</div>
+                        </div>
+                        <div class="item-desc">주택관리업자와의 관리업무 위탁계약 만료 전, 재계약 또는 신규 입찰을 사업자선정지침에 따라 재진행. 계약서 내용 K-apt 공개
+                            포함.</div>
+                        <div class="tags-container">
+                            <span class="badge-cycle">🔁 계약 만료 전 (통상 1년 주기)</span>
+                            <span class="badge-penalty">🚨 입찰 절차 위반시 과태료 500만원</span>
+                            <span class="badge-law">주택관리업자 및 사업자 선정지침</span>
+                        </div>
+                        <div class="date-tracker" onclick="event.stopPropagation()">
+                            <label>📅 마지막 계약일:</label>
+                            <input type="date" id="date_p5" onchange="saveDateAndCalc('p5', 1)">
+                            <span id="next_p5" class="next-date-display"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="checklist-item" onclick="toggleCheck(this, 'p6')" data-tab="periodic" data-id="p6">
+                    <div class="checkbox" id="p6_box"></div>
+                    <div class="item-content">
+                        <div class="item-row-top">
+                            <div class="item-title">승강기 정기검사 수검 (연 1회, 검사기관)</div>
+                        </div>
+                        <div class="item-desc">자체점검과 별도로, 한국승강기안전공단 등 승강기 검사기관으로부터 연 1회 정기검사를 받아야 함. 검사일 이전에 자체점검 완료 후
+                            일정 조율 필요.</div>
+                        <div class="tags-container">
+                            <span class="badge-cycle">🔁 연 1회 (정기검사일 기준)</span>
+                            <span class="badge-penalty">🚨 미수검 운행시 과태료 및 운행중지 명령</span>
+                            <span class="badge-law">승강기 안전관리법 제28조</span>
+                        </div>
+                        <div class="date-tracker" onclick="event.stopPropagation()">
+                            <label>📅 마지막 검사일:</label>
+                            <input type="date" id="date_p6" onchange="saveDateAndCalc('p6', 1)">
+                            <span id="next_p6" class="next-date-display"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="checklist-item" onclick="toggleCheck(this, 'p7')" data-tab="periodic" data-id="p7">
+                    <div class="checkbox" id="p7_box"></div>
+                    <div class="item-content">
+                        <div class="item-row-top">
+                            <div class="item-title">공동주택 화재보험(공용부) 갱신 (연 1회)</div>
+                        </div>
+                        <div class="item-desc">공용부위 화재보험 및 제3자배상 종합보험의 만료일을 확인하고, 입대의 승인 하에 갱신 또는 신규 가입. (보험 공백 기간이 발생하지
+                            않도록 관리)</div>
+                        <div class="tags-container">
+                            <span class="badge-cycle">🔁 연 1회 갱신</span>
+                            <span class="badge-default">가입 의무 여부는 관리규약·지자체 조례 확인</span>
+                        </div>
+                        <div class="date-tracker" onclick="event.stopPropagation()">
+                            <label>📅 마지막 갱신일:</label>
+                            <input type="date" id="date_p7" onchange="saveDateAndCalc('p7', 1)">
+                            <span id="next_p7" class="next-date-display"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="checklist-item" onclick="toggleCheck(this, 'p8')" data-tab="periodic" data-id="p8">
+                    <div class="checkbox" id="p8_box"></div>
+                    <div class="item-content">
+                        <div class="item-row-top">
+                            <div class="item-title">전기안전관리자 선임 유효기간 및 자격증 갱신 확인 (매년)</div>
+                        </div>
+                        <div class="item-desc">전기안전관리자(선임 또는 대행) 계약이 유효한지, 자격증 효력이 유지되는지 매년 확인. 공란 시 즉시 신규 선임 또는 대행 계약
+                            체결 필요.</div>
+                        <div class="tags-container">
+                            <span class="badge-cycle">🔁 연 1회 확인</span>
+                            <span class="badge-penalty">🚨 미선임 과태료 및 형사처벌 가능</span>
+                            <span class="badge-law">전기사업법 제73조</span>
+                        </div>
+                        <div class="date-tracker" onclick="event.stopPropagation()">
+                            <label>📅 마지막 확인일:</label>
+                            <input type="date" id="date_p8" onchange="saveDateAndCalc('p8', 1)">
+                            <span id="next_p8" class="next-date-display"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="category-group">
+                <div class="category-title"><span>📐</span> 5년 주기 — 안전점검 고도화</div>
+
+                <div class="checklist-item" onclick="toggleCheck(this, 'p9')" data-tab="periodic" data-id="p9">
+                    <div class="checkbox" id="p9_box"></div>
+                    <div class="item-content">
+                        <div class="item-row-top">
+                            <div class="item-title">공동주택 정밀안전진단 실시 (사용 연수 경과 기준)</div>
+                        </div>
+                        <div class="item-desc">건축물 사용승인 후 일정 연수(통상 15년~30년 이상) 경과 시, 시·도지사 또는 입대의 요청으로 정밀안전진단 실시 가능. 향후
+                            재건축 판정에도 영향.</div>
+                        <div class="tags-container">
+                            <span class="badge-cycle">🔁 해당 연수 도달 시점 확인</span>
+                            <span class="badge-law">공동주택관리법 제33조 제2항</span>
+                        </div>
+                        <div class="date-tracker" onclick="event.stopPropagation()">
+                            <label>📅 마지막 진단일:</label>
+                            <input type="date" id="date_p9" onchange="saveDateAndCalc('p9', 5)">
+                            <span id="next_p9" class="next-date-display"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="checklist-item" onclick="toggleCheck(this, 'p10')" data-tab="periodic" data-id="p10">
+                    <div class="checkbox" id="p10_box"></div>
+                    <div class="item-content">
+                        <div class="item-row-top">
+                            <div class="item-title">입주자대표회의 구성·임원 임기 만료 및 재선거 실시 (2년 주기)</div>
+                        </div>
+                        <div class="item-desc">동별 대표자 임기는 2년(1회 연임 가능). 임기 만료 전 선거관리위원회를 통해 후임 동대표 선출 절차 진행. 임기 공백 발생
+                            금지.</div>
+                        <div class="tags-container">
+                            <span class="badge-cycle">🔁 2년 주기 (단, 관리규약 확인)</span>
+                            <span class="badge-law">공동주택관리법 제14조, 공동주택관리법 시행령 제11조</span>
+                        </div>
+                        <div class="date-tracker" onclick="event.stopPropagation()">
+                            <label>📅 마지막 선거일:</label>
+                            <input type="date" id="date_p10" onchange="saveDateAndCalc('p10', 2)">
+                            <span id="next_p10" class="next-date-display"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══ 계약 관리 탭 ══ -->
+        <div id="contracts" class="tab-content" data-type="contracts">
+
+            <!-- 만료 임박 배너 -->
+            <div id="contract-alert-banner">
+                <div class="contract-alert-title">⚠️ 계약 만료 임박 (3개월 이내)</div>
+                <div id="contract-alert-list"></div>
+            </div>
+
+            <!-- 툴바 -->
+            <div class="contract-toolbar">
+                <input type="text" id="contract-search" placeholder="🔍 계약명 · 업체명 검색" oninput="renderContracts()" />
+                <select id="contract-filter" onchange="renderContracts()"
+                    style="padding:8px 12px;border:1px solid var(--border);border-radius:6px;font-family:inherit;font-size:0.9rem;background:#fff;">
+                    <option value="all">전체</option>
+                    <option value="danger">만료 임박 (90일 이내)</option>
+                    <option value="warning">주의 (91~180일)</option>
+                    <option value="ok">정상</option>
+                    <option value="expired">만료됨</option>
+                </select>
+                <button class="btn-add-contract" onclick="openContractModal()">➕ 계약 추가</button>
+                <button onclick="resetContractsToDefault()"
+                    style="background:#EDF2F7;color:#4A5568;border:1px solid #CBD5E0;border-radius:6px;padding:9px 14px;font-size:0.85rem;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap;">
+                    🔄 PDF 원본으로 초기화
+                </button>
+            </div>
+
+            <div class="contract-grid" id="contract-grid">
+                <div class="contract-empty">계약 정보를 추가해 주세요.</div>
+            </div>
+        </div>
+
+        <!-- 계약 편집 모달 -->
+        <div id="contract-modal" class="contract-modal-overlay">
+            <div class="contract-modal-box">
+                <div class="contract-modal-title" id="contract-modal-title">➕ 계약 추가</div>
+                <input type="hidden" id="cm-id" />
+                <div class="cm-group">
+                    <label class="cm-label">계약명 *</label>
+                    <input class="cm-input" id="cm-name" placeholder="예) 위탁관리, 경비용역" maxlength="40" />
+                </div>
+                <div class="cm-group">
+                    <label class="cm-label">업체명 *</label>
+                    <input class="cm-input" id="cm-company" placeholder="예) 서일개발(주)" maxlength="40" />
+                </div>
+                <div class="cm-group">
+                    <label class="cm-label">계약금액</label>
+                    <input class="cm-input" id="cm-amount" placeholder="예) 월20,397,100원 / 연17,492,803원" maxlength="40" />
+                </div>
+                <div class="cm-row2">
+                    <div class="cm-group">
+                        <label class="cm-label">계약 시작일 *</label>
+                        <input class="cm-input" type="date" id="cm-start" />
+                    </div>
+                    <div class="cm-group">
+                        <label class="cm-label">계약 종료일 *</label>
+                        <input class="cm-input" type="date" id="cm-end" />
+                    </div>
+                </div>
+                <div class="cm-group">
+                    <label class="cm-label">담당자 연락처</label>
+                    <input class="cm-input" id="cm-contact" placeholder="예) T)031-523-3273" maxlength="60" />
+                </div>
+                <div class="cm-group">
+                    <label class="cm-label">비고</label>
+                    <input class="cm-input" id="cm-note" placeholder="예) 부가세포함, 25년 최저임금반영" maxlength="80" />
+                </div>
+                <div class="cm-btns">
+                    <button class="cm-cancel" onclick="closeContractModal()">취소</button>
+                    <button class="cm-save" onclick="saveContract()">💾 저장</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            ☁️ 데이터는 Firebase Firestore(Google 클라우드)에 실시간 저장됩니다. 어느 기기에서든 동일하게 조회 가능합니다.<br>
+            각 항목은 관련 법령에 기반하여 작성되었으나, 지자체 조례 등에 따라 상이할 수 있습니다.
+        </div>
+    </div>
+
+    <!-- Firebase SDKs (v8 compat) -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
+
+    <script>
+        // ============================================================
+        // ✏️ 이 부분에 본인의 Firebase 프로젝트 설정값을 붙여넣으세요
+        // console.firebase.google.com → 프로젝트 → 웹앱 추가 → 설정 복사
+        // ============================================================
+        const firebaseConfig = {
+            apiKey: "AIzaSyAcyz2VHRFl0Kl5Tt0tGWap3OtX2WBTyE0",
+            authDomain: "checklist-9e776.firebaseapp.com",
+            projectId: "checklist-9e776",
+            storageBucket: "checklist-9e776.firebasestorage.app",
+            messagingSenderId: "389848281417",
+            appId: "1:389848281417:web:99a4ed1cdb46f645c4aa98",
+            measurementId: "G-TQHM5T6H1L"
+        };
+        // ============================================================
+
+        // --- App State ---
+        let checkedData = {};
+        let currentTabId = 'monthly';
+        let db = null;
+        let unsubscribe = null;
+        const DOC_PATH = 'checklists/main'; // 모든 기기가 같은 문서를 공유
+
+        const titleText = {
+            'monthly': '이번 달 점검 진행률',
+            'quarterly': '해당 분기 점검 진행률',
+            'yearly': '금년도/수시 점검 진행률',
+            'periodic': '주기별 계획 수립 현황',
+            'contracts': '계약 현황 관리'
+        };
+
+        function setSyncStatus(text, color) {
+            const el = document.getElementById('sync-status');
+            if (el) { el.innerText = text; el.style.color = color; }
+        }
+
+        // --- Apply remote data to all checkboxes ---
+        function applyData(data) {
+            checkedData = data || {};
+            document.querySelectorAll('.checklist-item').forEach(item => {
+                const id = item.dataset.id;
+                if (!id) return;
+                if (checkedData[id]) {
+                    item.classList.add('checked');
+                } else {
+                    item.classList.remove('checked');
+                }
+            });
+            updateProgress();
+        }
+
+        // --- Firebase Init ---
+        function initFirebase() {
+            const isConfigured = firebaseConfig.apiKey && firebaseConfig.apiKey !== 'YOUR_API_KEY';
+
+            if (!isConfigured) {
+                document.getElementById('setup-banner').style.display = 'block';
+                setSyncStatus('⚠️ Firebase 미설정 (로컬 전용)', '#DD6B20');
+                // Fallback to localStorage
+                const stored = JSON.parse(localStorage.getItem('aptChecklist_fallback')) || {};
+                applyData(stored);
+                loadPeriodicDates();
+                loadContracts();
+                return;
+            }
+
+            try {
+                firebase.initializeApp(firebaseConfig);
+                db = firebase.firestore();
+                setSyncStatus('⏳ 서버 연결 중...', '#718096');
+
+                // Listen to real-time changes
+                unsubscribe = db.doc(DOC_PATH).onSnapshot(
+                    (docSnap) => {
+                        setSyncStatus('☁️ 동기화됨', '#38A169');
+                        const data = docSnap.exists ? docSnap.data() : {};
+                        applyData(data);
+                        // 데이터 로드 후 최초 1회 날짜 추적 데이터 로드
+                        if (!window._periodicLoaded) {
+                            loadPeriodicDates();
+                            loadContracts();
+                            window._periodicLoaded = true;
+                        }
+                    },
+                    (err) => {
+                        console.error('Firestore error:', err);
+                        setSyncStatus('❌ 연결 오류', '#E53E3E');
+                    }
+                );
+            } catch (e) {
+                console.error(e);
+                setSyncStatus('❌ Firebase 오류 - 설정 확인', '#E53E3E');
+            }
+        }
+
+        // --- Save a single checkbox change to Firestore ---
+        async function saveToFirestore() {
+            if (!db) {
+                // Fallback to localStorage
+                localStorage.setItem('aptChecklist_fallback', JSON.stringify(checkedData));
+                return;
+            }
+            try {
+                setSyncStatus('🔄 저장 중...', '#2B6CB0');
+                await db.doc(DOC_PATH).set(checkedData, { merge: true });
+                setSyncStatus('☁️ 동기화됨', '#38A169');
+            } catch (e) {
+                console.error(e);
+                setSyncStatus('❌ 저장 실패', '#E53E3E');
+            }
+        }
+
+        // --- Tab Switching ---
+        window.switchTab = function (event, tabId) {
+            currentTabId = tabId;
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            if (event && event.currentTarget) {
+                event.currentTarget.classList.add('active');
+            } else {
+                const targetBtn = Array.from(document.querySelectorAll('.tab-btn')).find(btn => btn.getAttribute('onclick').includes(`'${tabId}'`));
+                if (targetBtn) targetBtn.classList.add('active');
+            }
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            document.getElementById('current-tab-text').innerText = titleText[tabId] || '';
+            const progressWrapper = document.getElementById('progress-wrapper');
+            if (tabId === 'contracts') {
+                if(progressWrapper) progressWrapper.style.display = 'none';
+                renderContracts();
+            } else {
+                if(progressWrapper) progressWrapper.style.display = 'flex';
+                updateProgress();
+            }
+        };
+
+        // --- Toggle Checkbox ---
+        window.toggleCheck = function (element, id) {
+            element.classList.toggle('checked');
+            checkedData[id] = element.classList.contains('checked');
+            saveToFirestore();
+            updateProgress();
+        };
+
+        // --- Progress Bar ---
+        window.updateProgress = function () {
+            const tabItems = document.querySelectorAll(`#${currentTabId} .checklist-item`);
+            const total = tabItems.length;
+            if (total === 0) return;
+            let checkedCount = 0;
+            tabItems.forEach(item => { if (item.classList.contains('checked')) checkedCount++; });
+            const percentage = Math.round((checkedCount / total) * 100);
+            document.getElementById('progress-fill').style.width = percentage + '%';
+            document.getElementById('progress-percent').innerText = percentage + '%';
+            const fillEl = document.getElementById('progress-fill');
+            if (percentage === 100) fillEl.style.background = 'var(--success)';
+            else if (percentage > 50) fillEl.style.background = 'var(--primary)';
+            else fillEl.style.background = 'var(--warning)';
+        };
+
+        // --- Reset Current Tab ---
+        window.resetCurrentTab = function () {
+            const label = document.querySelector('.tab-btn.active').innerText;
+            if (confirm(`[${label}]의 점검 내역을 초기화 하시겠습니까?\n\n이 변경은 모든 기기에 즉시 반영됩니다.`)) {
+                const tabItems = document.querySelectorAll(`#${currentTabId} .checklist-item`);
+                tabItems.forEach(item => {
+                    item.classList.remove('checked');
+                    const id = item.dataset.id;
+                    if (id) checkedData[id] = false;
+                });
+                saveToFirestore();
+                updateProgress();
+            }
+        };
+
+        // --- Boot ---
+        window.addEventListener('DOMContentLoaded', initFirebase);
+
+        // ====================================================
+        // 주기별 날짜 추적 기능
+        // ====================================================
+        const DATE_DOC_PATH = 'checklists/periodic_dates';
+
+        // 날짜 저장 + 표시 계산
+        window.saveDateAndCalc = async function (id, cycleYears) {
+            const input = document.getElementById('date_' + id);
+            const dateStr = input.value;
+            if (!dateStr) return;
+
+            // Firebase에 저장
+            if (db) {
+                try {
+                    await db.doc(DATE_DOC_PATH).set({ [id]: dateStr }, { merge: true });
+                } catch (e) { console.error(e); }
+            } else {
+                const dates = JSON.parse(localStorage.getItem('aptPeriodicDates') || '{}');
+                dates[id] = dateStr;
+                localStorage.setItem('aptPeriodicDates', JSON.stringify(dates));
+            }
+
+            renderNextDate(id, dateStr, cycleYears);
+        };
+
+        // 다음 검토 예정일 계산 및 색상 표시
+        function renderNextDate(id, dateStr, cycleYears) {
+            const display = document.getElementById('next_' + id);
+            if (!display || !dateStr) return;
+
+            const lastDate = new Date(dateStr);
+            const nextDate = new Date(lastDate);
+            nextDate.setFullYear(nextDate.getFullYear() + cycleYears);
+
+            const today = new Date();
+            const diffMs = nextDate - today;
+            const diffDays = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+
+            const y = nextDate.getFullYear();
+            const m = String(nextDate.getMonth() + 1).padStart(2, '0');
+            const d = String(nextDate.getDate()).padStart(2, '0');
+            const nextStr = `${y}년 ${m}월 ${d}일`;
+
+            let cls, prefix;
+            if (diffDays < 0) {
+                cls = 'next-date-over';
+                prefix = `⚠️ 기한 초과! 다음 시기: ${nextStr}`;
+            } else if (diffDays <= 90) {
+                cls = 'next-date-warn';
+                prefix = `⏰ D-${diffDays} | 다음 시기: ${nextStr}`;
+            } else {
+                cls = 'next-date-ok';
+                prefix = `✅ 다음 시기: ${nextStr}`;
+            }
+
+            display.className = 'next-date-display ' + cls;
+            display.innerText = prefix;
+        }
+
+        // 날짜 데이터 로드 (Firebase 실시간 연동)
+        function loadPeriodicDates() {
+            const cyclMap = { p1: 3, p2: 3, p3: 2, p4: 1, p5: 1, p6: 1, p7: 1, p8: 1, p9: 5, p10: 2 };
+
+            if (db) {
+                db.doc(DATE_DOC_PATH).onSnapshot(snap => {
+                    const data = snap.exists ? snap.data() : {};
+                    Object.keys(cyclMap).forEach(id => {
+                        if (data[id]) {
+                            const inp = document.getElementById('date_' + id);
+                            if (inp) inp.value = data[id];
+                            renderNextDate(id, data[id], cyclMap[id]);
+                        }
+                    });
+                });
+            } else {
+                const dates = JSON.parse(localStorage.getItem('aptPeriodicDates') || '{}');
+                Object.keys(cyclMap).forEach(id => {
+                    if (dates[id]) {
+                        const inp = document.getElementById('date_' + id);
+                        if (inp) inp.value = dates[id];
+                        renderNextDate(id, dates[id], cyclMap[id]);
+                    }
+                });
+            }
+        }
+        // ══════════════════════════════════════════════════════════════
+        //  계약 관리 (CONTRACT MANAGEMENT)
+        // ══════════════════════════════════════════════════════════════
+        const CONTRACT_KEY     = 'aptContracts_v2';   // v2: PDF 20개 강제 반영
+        const CONTRACT_DOC     = 'checklists/contracts';
+
+        // ── PDF(2025.07.30 기준) 계약 체결 현황 20건 ──
+        const DEFAULT_CONTRACTS = [
+            { id:'c1',  name:'위탁관리',                    company:'서일개발(주)',              amount:'월 20,397,100원',  start:'2023-04-01', end:'2026-03-31', contact:'T)031-523-3273 / F)031-523-3274 / 02-423-8160', note:'부가세포함, 도급 (실비 19,642,000 / 수수료 755,810)' },
+            { id:'c2',  name:'경비용역',                    company:'융산산업개발(주)',           amount:'월 19,379,830원',  start:'2024-04-01', end:'2026-03-31', contact:'T)031-523-3283 / F)031-523-3284',               note:'25년 최저임금반영' },
+            { id:'c3',  name:'청소용역',                    company:'㈜태양삼차원환경',           amount:'월 8,050,000원',   start:'2024-04-01', end:'2026-03-31', contact:'T)031-555-6686/6689 / F)031-568-2950',          note:'25년 최저임금반영' },
+            { id:'c4',  name:'소독용역',                    company:'하나환경',                  amount:'월 373,000원',     start:'2025-07-01', end:'2027-06-30', contact:'T)031-568-8686',                                note:'부가세별도' },
+            { id:'c5',  name:'보험 — 화재·영업·놀이',      company:'매리츠화재해상보험(주)',     amount:'연 17,492,803원',  start:'2025-04-03', end:'2026-04-03', contact:'T)1566-7711 / 담당: 010-6230-0382',             note:'화재 3,929,003 / 영업 13,515,700 / 놀이 48,100' },
+            { id:'c6',  name:'보험 — 승강기',              company:'매리츠화재해상보험(주)',     amount:'연 157,900원',     start:'2025-09-03', end:'2026-09-02', contact:'T)02-3789-7931 / F)02-3789-7931 / 담당: 이영국 010-6230-0382', note:'DB손해보험' },
+            { id:'c7',  name:'전산',                        company:'홍진데이타(주)',             amount:'월 227,000원',     start:'2025-06-01', end:'2026-05-31', contact:'T)1566-5643 / F)02-6281-7170 / 계약담당: 김재문부장 010-5413-3213', note:'부가세포함' },
+            { id:'c8',  name:'승강기 유지관리',             company:'티케이 엘리베이터',         amount:'월 1,045,000원',   start:'2025-10-01', end:'2026-09-30', contact:'T) 1890 9070',                                  note:'단순유지관리계약(pog), 부가세포함' },
+            { id:'c9',  name:'재활용',                      company:'㈜신풍자원',                amount:'월 385,600원',     start:'2025-05-01', end:'2027-04-30', contact:'T)02-429-0174 / F)02-427-8514 / 담당: 010-5279-2430', note:'2년 계약: 9,254,400원' },
+            { id:'c10', name:'중계기',                      company:'KT',                        amount:'연 3,520,000원',   start:'2025-06-30', end:'2027-06-29', contact:'1899-7533(자동연장) / 010-3010-1149',           note:'' },
+            { id:'c11', name:'전화',                        company:'KT',                        amount:'',                 start:'1999-04-01', end:'',           contact:'',                                              note:'' },
+            { id:'c12', name:'정수기',                      company:'쿠쿠',                      amount:'월 67,600원',      start:'2022-03-23', end:'2027-03-22', contact:'T)1577-0010 / F)055-389-0706',                  note:'' },
+            { id:'c13', name:'컴퓨터방송',                  company:'디앤지시스템',              amount:'월 35,000원',      start:'2024-11-01', end:'2027-10-31', contact:'T)070-8879-0130 / F)031-554-0130',              note:'부가세별도' },
+            { id:'c14', name:'세무주치의',                  company:'기웅정보통신 (신우회계법인)', amount:'연 605,000원',   start:'2025-01-02', end:'2027-01-01', contact:'02-556-2007',                                   note:'부가세포함' },
+            { id:'c15', name:'외부회계법인',                company:'모아세무회계법인',          amount:'990,000원',        start:'2024-01-01', end:'2024-12-31', contact:'',                                              note:'부가세포함' },
+            { id:'c16', name:'복사기',                      company:'그린종합기기',              amount:'월 66,000원',      start:'2024-02-26', end:'2027-02-25', contact:'132-25-45331',                                  note:'' },
+            { id:'c17', name:'정화조청소',                  company:'시민환경(주)',              amount:'연 3,160,000원',   start:'2025-05-01', end:'2025-12-31', contact:'T)031-562-7979 / F)031-562-7977',               note:'240톤' },
+            { id:'c18', name:'물탱크청소',                  company:'하나환경(주)',              amount:'연 2,700,000원',   start:'2025-05-01', end:'2026-04-30', contact:'T)031-568-8686 / F)031-569-5090',               note:'부가세별도, 연2회, 수질검사포함' },
+            { id:'c19', name:'직무고시 (전기안전관리)',     company:'한양전기안전연구소',        amount:'연 1,700,000원',   start:'2025-05-01', end:'2026-04-30', contact:'T)031-565-5097 / F)031-567-5097 / 담당: 010-2362-5097', note:'부가세별도' },
+            { id:'c20', name:'소방시설 유지관리·정밀점검', company:'㈜신우전기엔지니어링',     amount:'연 2,796,000원',   start:'2025-05-01', end:'2026-04-30', contact:'T)031-840-8094 / F)031-845-3395 / 0505-115-3395', note:'부가세별도' },
+        ];
+
+        let contracts = [];
+
+        // ── 저장 ──
+        function saveContracts() {
+            localStorage.setItem(CONTRACT_KEY, JSON.stringify(contracts));
+            if (db) {
+                try { db.doc(CONTRACT_DOC).set({ data: JSON.stringify(contracts) }, { merge: true }); } catch(e) {}
+            }
+        }
+
+        // ── 불러오기: 저장된 데이터가 없으면 DEFAULT로, 있으면 그것을 사용 ──
+        function loadContracts() {
+            const applyAndRender = (saved) => {
+                if (!saved || saved.length === 0) {
+                    // 저장 데이터 없음 → PDF 기본값으로 초기화
+                    contracts = JSON.parse(JSON.stringify(DEFAULT_CONTRACTS));
+                    saveContracts();
+                } else {
+                    contracts = saved;
+                }
+                renderContracts();
+            };
+
+            if (db) {
+                db.doc(CONTRACT_DOC).onSnapshot(snap => {
+                    if (snap.exists && snap.data().data) {
+                        applyAndRender(JSON.parse(snap.data().data));
+                    } else {
+                        const local = localStorage.getItem(CONTRACT_KEY);
+                        applyAndRender(local ? JSON.parse(local) : null);
+                    }
+                });
+            } else {
+                const local = localStorage.getItem(CONTRACT_KEY);
+                applyAndRender(local ? JSON.parse(local) : null);
+            }
+        }
+
+        // ── PDF 기본 데이터로 리셋 (버튼용) ──
+        window.resetContractsToDefault = function() {
+            if (!confirm('계약 데이터를 PDF 원본(20건)으로 초기화하시겠습니까?\n수동으로 수정한 내용이 모두 사라집니다.')) return;
+            contracts = JSON.parse(JSON.stringify(DEFAULT_CONTRACTS));
+            saveContracts();
+            renderContracts();
+        };
+
+        // 날짜 계산 헬퍼
+        function calcDday(endDateStr) {
+            if (!endDateStr) return null;
+            const today = new Date(); today.setHours(0,0,0,0);
+            const end = new Date(endDateStr);
+            return Math.ceil((end - today) / 86400000);
+        }
+
+        function getStatus(dday) {
+            if (dday === null) return 'none';
+            if (dday < 0)   return 'expired';
+            if (dday <= 90) return 'danger';
+            if (dday <= 180) return 'warning';
+            return 'ok';
+        }
+
+        function fmtDate(str) {
+            if (!str) return '—';
+            return str.replace(/-/g, '.').replace(/(\d{4})\.(\d{2})\.(\d{2})/, '$1.$2.$3');
+        }
+
+        function escapeHTML(str) {
+            return String(str || '').replace(/[&<>"']/g, function(m) {
+                return {
+                    '&': '&amp;',
+                    '<': '&lt;',
+                    '>': '&gt;',
+                    '"': '&quot;',
+                    "'": '&#39;'
+                }[m];
+            });
+        }
+
+        // 계약 카드 렌더링
+        window.renderContracts = function() {
+            const search  = (document.getElementById('contract-search')?.value || '').trim().toLowerCase();
+            const filter  = document.getElementById('contract-filter')?.value || 'all';
+            const grid    = document.getElementById('contract-grid');
+            if (!grid) return;
+
+            let list = contracts.map(c => ({ ...c, dday: calcDday(c.end) }));
+
+            // 검색
+            if (search) list = list.filter(c =>
+                c.name.toLowerCase().includes(search) || c.company.toLowerCase().includes(search)
+            );
+
+            // 필터
+            if (filter !== 'all') list = list.filter(c => getStatus(c.dday) === filter);
+
+            // 정렬: 만료임박 → 정상 → 만료됨 → 종료일없음
+            const order = { danger:0, warning:1, ok:2, expired:3, none:4 };
+            list.sort((a, b) => {
+                const oa = order[getStatus(a.dday)], ob = order[getStatus(b.dday)];
+                if (oa !== ob) return oa - ob;
+                if (a.dday !== null && b.dday !== null) return a.dday - b.dday;
+                return 0;
+            });
+
+            if (list.length === 0) {
+                grid.innerHTML = '<div class="contract-empty">조건에 맞는 계약이 없습니다.</div>';
+            } else {
+                grid.innerHTML = list.map(c => contractCardHTML(c)).join('');
+            }
+
+            // 만료 임박 배너 갱신
+            renderAlertBanner();
+        };
+
+        function contractCardHTML(c) {
+            const st = getStatus(c.dday);
+            const stClass = st === 'expired' ? '' : st === 'danger' ? 'status-danger' : st === 'warning' ? 'status-warning' : 'status-ok';
+            const badgeClass = { danger:'badge-danger', warning:'badge-warning', ok:'badge-ok', expired:'badge-expired', none:'' }[st];
+            const badgeText  = { danger:'⚠️ 만료 임박', warning:'🔔 갱신 준비', ok:'✅ 정상', expired:'⏹ 만료됨', none:'📄 진행중' }[st];
+
+            let ddayStr = '—', ddayCls = 'gray';
+            if (c.dday !== null) {
+                if (c.dday < 0)        { ddayStr = `만료 ${Math.abs(c.dday)}일 경과`; ddayCls = 'gray'; }
+                else if (c.dday === 0) { ddayStr = 'D-Day!'; ddayCls = 'red'; }
+                else                   { ddayStr = `D-${c.dday}`; ddayCls = c.dday <= 90 ? 'red' : c.dday <= 180 ? 'orange' : 'green'; }
+            }
+
+            return `<div class="contract-card ${stClass}">
+                <div class="cc-header">
+                    <div>
+                        <div class="cc-name">${escapeHTML(c.name)}</div>
+                        <div class="cc-company">${escapeHTML(c.company)}</div>
+                    </div>
+                    ${badgeClass ? `<span class="cc-status-badge ${badgeClass}">${badgeText}</span>` : ''}
+                </div>
+                <div class="cc-body">
+                    ${c.amount ? `<div class="cc-row"><span class="cc-label">💰 금액</span><span class="cc-value">${escapeHTML(c.amount)}</span></div>` : ''}
+                    <div class="cc-row"><span class="cc-label">📅 계약기간</span><span class="cc-value">${fmtDate(c.start)} ~ ${fmtDate(c.end) || '미정'}</span></div>
+                    <div class="cc-row"><span class="cc-label">⏱ 잔여기간</span><span class="cc-dday ${ddayCls}">${escapeHTML(ddayStr)}</span></div>
+                    ${c.contact ? `<div class="cc-row"><span class="cc-label">📞 연락처</span><span class="cc-value" style="font-size:0.82rem">${escapeHTML(c.contact)}</span></div>` : ''}
+                    ${c.note    ? `<div class="cc-row"><span class="cc-label">📝 비고</span><span class="cc-value" style="font-size:0.82rem">${escapeHTML(c.note)}</span></div>` : ''}
+                </div>
+                <div class="cc-footer">
+                    <button class="btn-edit-contract" onclick="openContractModal('${c.id}')">✏️ 수정</button>
+                    <button class="btn-del-contract" onclick="deleteContract('${c.id}')">🗑 삭제</button>
+                </div>
+            </div>`;
+        }
+
+        function renderAlertBanner() {
+            const banner = document.getElementById('contract-alert-banner');
+            const list   = document.getElementById('contract-alert-list');
+            const alerts = contracts
+                .map(c => ({ ...c, dday: calcDday(c.end) }))
+                .filter(c => c.dday !== null && c.dday >= 0 && c.dday <= 90)
+                .sort((a, b) => a.dday - b.dday);
+
+            if (alerts.length === 0) { banner.style.display = 'none'; return; }
+            banner.style.display = 'block';
+            list.innerHTML = alerts.map(c =>
+                `<div class="contract-alert-item">
+                    <span>🔴</span>
+                    <span><strong>${escapeHTML(c.name)}</strong> (${escapeHTML(c.company)}) — ${fmtDate(c.end)} 만료 &nbsp;
+                    <strong style="color:#C53030">D-${c.dday}</strong></span>
+                </div>`
+            ).join('');
+        }
+
+        // 모달 열기/닫기
+        window.openContractModal = function(id) {
+            const modal = document.getElementById('contract-modal');
+            const title = document.getElementById('contract-modal-title');
+            if (id) {
+                const c = contracts.find(x => x.id === id);
+                if (!c) return;
+                title.textContent = '✏️ 계약 수정';
+                document.getElementById('cm-id').value      = c.id;
+                document.getElementById('cm-name').value    = c.name;
+                document.getElementById('cm-company').value = c.company;
+                document.getElementById('cm-amount').value  = c.amount || '';
+                document.getElementById('cm-start').value   = c.start || '';
+                document.getElementById('cm-end').value     = c.end   || '';
+                document.getElementById('cm-contact').value = c.contact || '';
+                document.getElementById('cm-note').value    = c.note   || '';
+            } else {
+                title.textContent = '➕ 계약 추가';
+                ['cm-id','cm-name','cm-company','cm-amount','cm-start','cm-end','cm-contact','cm-note']
+                    .forEach(k => document.getElementById(k).value = '');
+            }
+            modal.classList.add('show');
+            setTimeout(() => document.getElementById('cm-name').focus(), 100);
+        };
+
+        window.closeContractModal = function() {
+            document.getElementById('contract-modal').classList.remove('show');
+        };
+
+        // 저장
+        window.saveContract = function() {
+            const name    = document.getElementById('cm-name').value.trim();
+            const company = document.getElementById('cm-company').value.trim();
+            const start   = document.getElementById('cm-start').value;
+            const end     = document.getElementById('cm-end').value;
+            if (!name || !company) { alert('계약명과 업체명은 필수입니다.'); return; }
+
+            const id = document.getElementById('cm-id').value || 'c' + Date.now();
+            const obj = {
+                id, name, company,
+                amount:  document.getElementById('cm-amount').value.trim(),
+                start, end,
+                contact: document.getElementById('cm-contact').value.trim(),
+                note:    document.getElementById('cm-note').value.trim(),
+            };
+
+            const idx = contracts.findIndex(c => c.id === id);
+            if (idx >= 0) contracts[idx] = obj;
+            else contracts.push(obj);
+
+            saveContracts();
+            renderContracts();
+            closeContractModal();
+        };
+
+        // 삭제
+        window.deleteContract = function(id) {
+            if (!confirm('이 계약을 삭제하시겠습니까?')) return;
+            contracts = contracts.filter(c => c.id !== id);
+            saveContracts();
+            renderContracts();
+        };
+
+    </script>
+</body>
+
+</html>
